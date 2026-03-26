@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calculadora EDO — UPTap</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Syne:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+
+  <!-- MathJax -->
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$','$'],['\\(','\\)']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+  <!-- Nerdamer CAS -->
+  <script defer src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/all.min.js"></script>
+
+  <!-- Estilos -->
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">EDO</div>
+        <div class="brand-text">
+          <span class="brand-title">Calculadora de Ecuaciones Diferenciales</span>
+          <span class="brand-sub">Universidad Politécnica de Tapachula</span>
+        </div>
+      </div>
+      <div class="header-meta">
+        <div class="authors">
+          <span>Daniel Enedino Lopez Alcazar &mdash; 243157</span>
+          <span>Bryan Fabrizzio Cárdenas de la Cruz &mdash; 243496</span>
+          <span class="catedra">Catedrático: Dr. David Enrique Vázquez Ramos</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="method-nav">
+    <div class="nav-inner">
+      <button class="nav-btn active" data-method="sep">
+        <span class="nav-icon">∫</span>
+        <span class="nav-label">Separación<br/><small>de Variables</small></span>
+      </button>
+      <button class="nav-btn" data-method="exa">
+        <span class="nav-icon">∂</span>
+        <span class="nav-label">Ecuaciones<br/><small>Exactas</small></span>
+      </button>
+      <button class="nav-btn" data-method="int">
+        <span class="nav-icon">μ</span>
+        <span class="nav-label">Factor<br/><small>Integrante</small></span>
+      </button>
+      <button class="nav-btn" data-method="lin">
+        <span class="nav-icon">λ</span>
+        <span class="nav-label">Ecuación<br/><small>Lineal</small></span>
+      </button>
+      <button class="nav-btn" data-method="lap">
+        <span class="nav-icon">ℒ</span>
+        <span class="nav-label">Transformada<br/><small>de Laplace</small></span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="main-layout">
+
+    <section class="panel panel-input">
+      <div class="panel-header">
+        <h2 class="panel-title">Entrada</h2>
+        <div id="statusPill" class="status-pill warn">Listo</div>
+      </div>
+
+      <!-- SEP -->
+      <div id="panel-sep" class="method-panel active">
+        <div class="method-desc">
+          <p>Resuelve $\dfrac{dy}{dx} = f(x)\,g(y)$ separando e integrando ambos lados.</p>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="sep-fx">f(x)</label>
+          <input id="sep-fx" class="field-input" placeholder="Ej: x^2 + 1"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="sep-gy">g(y)</label>
+          <input id="sep-gy" class="field-input" placeholder="Ej: y*(1+y)"/>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label class="field-label" for="sep-x0">x₀ <span class="opt">(opcional)</span></label>
+            <input id="sep-x0" class="field-input" placeholder="Ej: 0"/>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="sep-y0">y₀ <span class="opt">(opcional)</span></label>
+            <input id="sep-y0" class="field-input" placeholder="Ej: 1"/>
+          </div>
+        </div>
+        <div class="examples-row">
+          <span class="ex-label">Ejemplos:</span>
+          <button class="chip" data-ex="sep1">dy/dx = xy</button>
+          <button class="chip" data-ex="sep2">dy/dx = (1+y²)/(1+x²)</button>
+        </div>
+      </div>
+
+      <!-- EXA -->
+      <div id="panel-exa" class="method-panel">
+        <div class="method-desc">
+          <p>Resuelve $M(x,y)\,dx + N(x,y)\,dy = 0$ verificando exactitud y hallando $\psi$.</p>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="exa-M">M(x, y)</label>
+          <input id="exa-M" class="field-input" placeholder="Ej: 2*x*y + 3"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="exa-N">N(x, y)</label>
+          <input id="exa-N" class="field-input" placeholder="Ej: x^2 + 4*y"/>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label class="field-label" for="exa-x0">x₀ <span class="opt">(opcional)</span></label>
+            <input id="exa-x0" class="field-input" placeholder="Ej: 1"/>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="exa-y0">y₀ <span class="opt">(opcional)</span></label>
+            <input id="exa-y0" class="field-input" placeholder="Ej: 2"/>
+          </div>
+        </div>
+        <div class="examples-row">
+          <span class="ex-label">Ejemplos:</span>
+          <button class="chip" data-ex="exa1">2xy+3, x²+4y</button>
+          <button class="chip" data-ex="exa2">y·cos(x)+2x, sin(x)+2y</button>
+        </div>
+      </div>
+
+      <!-- INT -->
+      <div id="panel-int" class="method-panel">
+        <div class="method-desc">
+          <p>Si $M\,dx + N\,dy=0$ no es exacta, busca $\mu(x)$ o $\mu(y)$ que la haga exacta.</p>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="int-M">M(x, y)</label>
+          <input id="int-M" class="field-input" placeholder="Ej: 3*x*y + y^2"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="int-N">N(x, y)</label>
+          <input id="int-N" class="field-input" placeholder="Ej: x^2 + x*y"/>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label class="field-label" for="int-x0">x₀ <span class="opt">(opcional)</span></label>
+            <input id="int-x0" class="field-input" placeholder="Ej: 1"/>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="int-y0">y₀ <span class="opt">(opcional)</span></label>
+            <input id="int-y0" class="field-input" placeholder="Ej: 1"/>
+          </div>
+        </div>
+        <div class="examples-row">
+          <span class="ex-label">Ejemplos:</span>
+          <button class="chip" data-ex="int1">3xy+y², x²+xy</button>
+          <button class="chip" data-ex="int2">y, 2*x-y*e^y</button>
+        </div>
+      </div>
+
+      <!-- LIN -->
+      <div id="panel-lin" class="method-panel">
+        <div class="method-desc">
+          <p>Resuelve $\dfrac{dy}{dx} + P(x)\,y = Q(x)$ con factor integrante $e^{\int P\,dx}$.</p>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="lin-P">P(x)</label>
+          <input id="lin-P" class="field-input" placeholder="Ej: 2/x"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="lin-Q">Q(x)</label>
+          <input id="lin-Q" class="field-input" placeholder="Ej: x^3"/>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label class="field-label" for="lin-x0">x₀ <span class="opt">(opcional)</span></label>
+            <input id="lin-x0" class="field-input" placeholder="Ej: 1"/>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="lin-y0">y₀ <span class="opt">(opcional)</span></label>
+            <input id="lin-y0" class="field-input" placeholder="Ej: 0"/>
+          </div>
+        </div>
+        <div class="examples-row">
+          <span class="ex-label">Ejemplos:</span>
+          <button class="chip" data-ex="lin1">y'+2y=4</button>
+          <button class="chip" data-ex="lin2">y'+(2/x)y=x³</button>
+        </div>
+      </div>
+
+      <!-- LAP -->
+      <div id="panel-lap" class="method-panel">
+        <div class="method-desc">
+          <p>Aplica $\mathcal{L}$ a la EDO para resolver en el dominio de la frecuencia $s$.</p>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="lap-ft">f(t) &nbsp;<span class="opt">(función a transformar)</span></label>
+          <input id="lap-ft" class="field-input" placeholder="Ej: t^2*e^(3*t)"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="lap-mode">Operación</label>
+          <select id="lap-mode" class="field-input">
+            <option value="forward">Laplace directa: ℒ{f(t)}</option>
+            <option value="inverse">Laplace inversa: ℒ⁻¹{F(s)}</option>
+          </select>
+        </div>
+        <div class="examples-row">
+          <span class="ex-label">Ejemplos:</span>
+          <button class="chip" data-ex="lap1">t²·e^(3t)</button>
+          <button class="chip" data-ex="lap2">sin(2t)·e^(-t)</button>
+          <button class="chip" data-ex="lap3">ℒ⁻¹ de 1/(s²+4)</button>
+        </div>
+      </div>
+
+      <!-- BOTONES -->
+      <div class="action-bar">
+        <button id="btn-solve" class="btn-primary">
+          <span>Resolver</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+        <button id="btn-clear" class="btn-secondary">Limpiar</button>
+        <button id="btn-copy" class="btn-secondary">Copiar LaTeX</button>
+      </div>
+
+      <!-- AYUDA -->
+      <details class="help-box">
+        <summary>📖 Sintaxis válida</summary>
+        <div class="help-content">
+          <div class="help-grid">
+            <div><code>x^2</code> potencia</div>
+            <div><code>x*y</code> multiplicación</div>
+            <div><code>sqrt(x)</code> raíz</div>
+            <div><code>sin(x)</code>, <code>cos(x)</code></div>
+            <div><code>tan(x)</code>, <code>sec(x)</code></div>
+            <div><code>ln(x)</code>, <code>log(x)</code></div>
+            <div><code>e^x</code> o <code>exp(x)</code></div>
+            <div><code>abs(x)</code> valor absoluto</div>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- OUTPUT -->
+    <section class="panel panel-output">
+      <div class="panel-header">
+        <h2 class="panel-title">Procedimiento</h2>
+        <div id="modePill" class="mode-pill">Separación de Variables</div>
+      </div>
+      <div id="output-area" class="output-area">
+        <div class="output-placeholder">
+          <div class="placeholder-icon">∫</div>
+          <p>Ingresa los datos y presiona <strong>Resolver</strong></p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <span>Universidad Politécnica de Tapachula &mdash; "Innovación y Tecnología al servicio de la sociedad"</span>
+    <span>Calculadora EDO &copy; 2025</span>
+  </footer>
+
+  <script src="js/ui.js"></script>
+  <script src="js/solver-separable.js"></script>
+  <script src="js/solver-exact.js"></script>
+  <script src="js/solver-integrating.js"></script>
+  <script src="js/solver-linear.js"></script>
+  <script src="js/solver-laplace.js"></script>
+
+</body>
+</html>
